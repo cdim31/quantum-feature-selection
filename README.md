@@ -16,10 +16,10 @@ the SHAP top-k ranking used in practice. Three downstream classifiers
 Relevance comes from TreeSHAP attributions of an XGBoost model, and redundancy
 from pairwise mutual information. Both are min–max scaled to $[0, 1]$:
 
-$$
-F(\mathbf{x}) = -\sum_i \tilde\Phi_i\, x_i \;+\; \lambda \sum_{i<j} \tilde I_{ij}\, x_i x_j ,
-\qquad x_i = 1 \iff \text{feature } i \text{ selected}
-$$
+```math
+F(\mathbf{x}) = -\sum_{i} \tilde{\Phi}_{i}\, x_{i} + \lambda \sum_{i \lt j} \tilde{I}_{ij}\, x_{i} x_{j},
+\qquad x_{i} = 1 \Leftrightarrow \text{feature } i \text{ is selected}
+```
 
 With λ = 0 and top-k decoding, this returns exactly the SHAP baseline, so the
 comparison works as a controlled ablation. The subset size k is enforced by the
@@ -71,8 +71,74 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The Gurobi arm needs `gurobipy`. Small problems run under the size-limited
-licence; the 856-variable QUBO needs a full licence (free for academic use).
+Check the Gurobi setup with `python tests/test_gurobi_installation.py`.
+
+## Setting up the quantum and Gurobi parts
+
+| Component | Needed for | Works after `pip install`? |
+|-----------|-----------|---------------------------|
+| Qiskit Aer simulator | Max-Cut, Subset Sum, CVQA simulation, noise models | Yes, no account needed |
+| QSVM judge | `seed-qsvm` mode | Yes. The kernel is computed exactly and classically (transfer matrix), so no simulator or hardware is involved |
+| Compressed VQA solver | the CVQA arm, `noise` modes, Fig. 21, hardware runs | **No**, see below |
+| Gurobi | `noise`, `noise-noiseless-only` and `sweep-k` modes (exact cost bounds), `src/evaluation/energy_landscape_rbf.py` (Fig. 47) | Small models only, see below |
+| IBM Quantum hardware | `src/pipeline/run_hw.py`, `src/evaluation/hw_calibration.py` | **No**, needs an account |
+
+`compare_openml`, `compare`, `baseline`, `shap`, `seed` and `seed-qsvm` need
+neither the CVQA files nor a Gurobi licence. Without the CVQA files they run
+the GA and SHAP arms.
+
+### Compressed VQA solver
+
+The circuit implementation is not distributed (see
+[What is and isn't in this repository](#what-is-and-isnt-in-this-repository)).
+To enable the CVQA arm, place `compressed_vqa.py` and `optimizationAlgorithm.py`
+in `src/models/`. They are picked up automatically, and
+`python -c "from src.models import CVQA_AVAILABLE; print(CVQA_AVAILABLE)"`
+prints `True`.
+
+You can also write your own implementation of the qubit-efficient encoding
+(Tan et al., 2021). It must provide a class `CompressedVQA(qubo_matrix, layers, na)`
+with:
+
+- attributes `nc`, `na`, `nr`, `nq`, `layers`, `noise_model`, `cost_evolution`
+  and `optimal_params`;
+- methods `optimize(n_measurements, number_of_experiments, maxiter)`,
+  `circuit(theta)`, `show_solution(shots)`, `diagnose(shots)`,
+  `calculate_probabilities(counts)` and `compute_expectation(...)`.
+
+`src/pipeline/benchmarks/subset_sum.py` (`solve_compressed`) contains a
+self-contained minimal-encoding solver that shows the method.
+
+### Gurobi
+
+`pip install gurobipy` ships with a size-limited licence. It is enough for
+small QUBOs such as the Turati datasets, but not for the 856-variable QUBO.
+For larger problems you need a full licence:
+
+- **Academic (free):** register at gurobi.com with a university email, request
+  a *Named-User Academic* licence, and run `grbgetkey <key>` from the
+  university network. This writes `gurobi.lic` to your home directory.
+- **Servers, clusters, containers:** request an academic *Web License Service
+  (WLS)* licence and place its `gurobi.lic` in your home directory, or point
+  `GRB_LICENSE_FILE` to it.
+
+### IBM Quantum hardware
+
+1. Create an account at [quantum.cloud.ibm.com](https://quantum.cloud.ibm.com).
+   Copy your API key and the CRN of your instance.
+2. Save the credentials once. They are stored outside the repository, so
+   never put them in code or commit them:
+
+   ```python
+   from qiskit_ibm_runtime import QiskitRuntimeService
+   QiskitRuntimeService.save_account(channel="ibm_quantum_platform",
+                                     token="<API_KEY>", instance="<CRN>",
+                                     set_as_default=True)
+   ```
+3. You need a trained parameter vector `theta` and the QUBO matrix `q.npy`
+   from a noiseless CVQA run, which requires the CVQA files. One thesis run
+   (12 qubits, 204,800 shots) used about 56 s of QPU time. Check how many
+   QPU minutes your plan includes.
 
 ## Usage
 
