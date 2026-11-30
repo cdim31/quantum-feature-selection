@@ -11,6 +11,11 @@ against a genetic algorithm on the same QUBO, the exact minimum from Gurobi, and
 the SHAP top-k ranking used in practice. Three downstream classifiers
 (Random Forest, RBF-SVM, quantum-kernel SVM) score each subset.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cdim31/quantum-feature-selection/blob/main/notebooks/demo.ipynb)
+The [demo notebook](notebooks/demo.ipynb) runs the pipeline on public OpenML
+data and reproduces the surrogate analysis in about 5 minutes. No installation
+or licence is needed.
+
 ## The formulation
 
 Relevance comes from TreeSHAP attributions of an XGBoost model, and redundancy
@@ -209,6 +214,7 @@ src/evaluation/            RF / SVM / QSVM judges, transfer-matrix quantum kerne
 src/pipeline/              runner (all modes), OpenML runner, hardware runner, Max-Cut / Subset Sum
 src/visualization/         figures
 analysis/                  standalone thesis analyses (Walsh, regret, cost CDF, hardware)
+notebooks/demo.ipynb       Colab demo: OpenML comparison + Walsh surrogate analysis
 ```
 
 The QSVM judge evaluates the ZZFeatureMap fidelity kernel exactly with a
