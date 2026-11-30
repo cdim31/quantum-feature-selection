@@ -14,7 +14,7 @@ the SHAP top-k ranking used in practice. Three downstream classifiers
 ## The formulation
 
 Relevance comes from TreeSHAP attributions of an XGBoost model, and redundancy
-from pairwise mutual information. Both are min–max scaled to [0, 1]:
+from pairwise mutual information. Both are min–max scaled to $[0, 1]$:
 
 $$
 F(\mathbf{x}) = -\sum_i \tilde\Phi_i\, x_i \;+\; \lambda \sum_{i<j} \tilde I_{ij}\, x_i x_j ,
