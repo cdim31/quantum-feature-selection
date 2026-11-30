@@ -1,0 +1,28 @@
+# Core (versions used for the thesis experiments, Python 3.12)
+numpy==2.3.5
+scipy==1.15.3
+pandas==2.3.3
+scikit-learn==1.5.2
+imbalanced-learn==0.12.4
+xgboost==3.1.2
+shap==0.50.0
+joblib==1.5.3
+networkx==3.6.1
+matplotlib==3.10.8
+seaborn==0.13.2
+tqdm==4.67.1
+PyYAML==6.0.3
+python-dotenv==1.2.2
+
+# Quantum
+qiskit==1.4.5
+qiskit-aer==0.17.2
+qiskit-ibm-runtime==0.43.1   # hardware runs (src/pipeline/run_hw.py, --mode hw) only
+
+# Exact QUBO reference (Gurobi arm). Needs a Gurobi licence for problems
+# beyond the size-limited free licence; free academic licences are available.
+gurobipy==13.0.2
+
+# Optional: reading .xlsx / .parquet inputs in src/data/loader.py
+# openpyxl
+# pyarrow

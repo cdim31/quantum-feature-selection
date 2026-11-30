@@ -1,0 +1,25 @@
+# Environment / secrets
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Data and generated artefacts (never commit data)
+/data/
+/outputs/
+kernel_cache*/
+.openml_cache/
+/comparison_results/
+/maxcut_outputs/
+/subsetsum_outputs/
+*.pkl
+*.npy
+*.npz
+*.log
+counts_*.json
+hw_analysis_*
+
+# Closed-source CVQA solver (see src/models/__init__.py)
+src/models/compressed_vqa.py
+src/models/optimizationAlgorithm.py

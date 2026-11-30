@@ -1,0 +1,32 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Ancilla sweep (thesis Section 6.5.2, Table 7). Lists in `sweep` trigger a grid.
+#   python main.py --config config/params_sweep.yaml --mode sweep-k
+# ─────────────────────────────────────────────────────────────────────────────
+
+# QUBO feature selection
+qubo:
+  alpha: 1.0
+  penalty: "auto"
+  lambda: 0.2
+  formulation: "shap"
+
+# Compressed VQA circuit (base defaults, overridden by sweep)
+cvqa:
+  na: 3
+  layers: 4
+  noise:
+    enabled: false
+
+# Variational optimiser (COBYLA)
+optimizer:
+  n_measurements: 200000
+  number_of_experiments: 5
+  maxiter: 1000
+
+# Sweep params — lists trigger grid search
+sweep:
+  layers:   4
+  na:       [1, 2, 3, 5, 7]
+  target_k: 15
+  lambda:   0.2
+
